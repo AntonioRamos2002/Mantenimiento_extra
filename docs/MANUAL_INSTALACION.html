@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de instalación | CercoSeguro v2.0</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    body { background:#fff; }
+    .doc { max-width: 820px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { font-size: 2.4rem; color:#14263d; }
+    h2 { font-size: 1.5rem; color:#1d3657; margin: 28px 0 10px; }
+    pre { background:#0c1828; color:#e6edf5; padding:16px; border-radius:12px; overflow:auto; }
+    p, li { color:#5a6778; }
+    ul, ol { padding-left: 22px; }
+    @media print { a.btn { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <p><a class="btn btn-primary" href="../index.html">Volver al sitio</a></p>
+    <p class="eyebrow">CercoSeguro · v2.0</p>
+    <h1>Manual de instalación y despliegue</h1>
+    <p>El producto es una aplicación web estática (HTML/CSS/JS). No requiere compilador ni base de datos de servidor.</p>
+
+    <h2>1. Requisitos</h2>
+    <ul>
+      <li>Navegador moderno (Chrome 110+, Edge 110+, Firefox 110+).</li>
+      <li>Opcional: servidor HTTP local (Live Server, nginx, IIS, GitHub Pages).</li>
+      <li>No se requiere Node.js para ejecutar el sitio de producción.</li>
+    </ul>
+
+    <h2>2. Estructura del paquete</h2>
+    <pre>Protec/
+  index.html
+  panel.html
+  privacidad.html
+  css/styles.css
+  js/validator.js
+  js/storage.js
+  js/estimator.js
+  js/app.js
+  tests/tests.html
+  docs/…</pre>
+
+    <h2>3. Instalación local</h2>
+    <ol>
+      <li>Copia la carpeta <code>Protec</code> al equipo destino.</li>
+      <li>Abre <code>index.html</code> con doble clic, o sirve la carpeta:
+        <pre>npx --yes serve .</pre>
+      </li>
+      <li>Verifica las pruebas en <code>tests/tests.html</code> (deben pasar 10/10).</li>
+    </ol>
+
+    <h2>4. Configuración</h2>
+    <p>En <code>js/app.js</code> ajusta <code>WHATSAPP_NUMBER</code> (52 + 10 dígitos). En <code>panel.html</code> las credenciales de demostración son admin / Protec2026; cámbialas antes de un entorno real.</p>
+
+    <h2>5. Migración desde v1.0</h2>
+    <ul>
+      <li>La v1 era un único <code>index.html</code> monolítico con Formspree de marcador de posición.</li>
+      <li>La v2 retira Formspree y persiste en <code>localStorage</code> clave <code>cercoseguro_quotes_v2</code>.</li>
+      <li>Si existiera la clave antigua <code>cercoseguro_quotes</code>, <code>Store.migrarDesdeLegacy()</code> la incorpora y elimina la clave vieja.</li>
+    </ul>
+
+    <h2>6. Retiro del sistema</h2>
+    <ol>
+      <li>Exportar o purgar cotizaciones del panel.</li>
+      <li>Borrar localStorage del origen.</li>
+      <li>Retirar archivos del hosting y publicar aviso de fin de servicio.</li>
+    </ol>
+  </div>
+</body>
+</html>

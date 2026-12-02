@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reporte de mantenimiento — CercoSeguro v2.0</title>
+  <style>
+    :root { --ink:#1b2533; --muted:#5a6778; --line:#d5dde6; --navy:#14263d; --accent:#c88712; }
+    @page { size: letter; margin: 22mm 20mm 22mm 20mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "Times New Roman", Times, serif; color: var(--ink); line-height: 1.45; margin: 0; background: #e8edf3; }
+    .sheet { max-width: 820px; margin: 24px auto; background: #fff; padding: 48px 52px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+    h1, h2, h3, h4 { font-family: Calibri, "Segoe UI", sans-serif; color: var(--navy); page-break-after: avoid; }
+    h1 { font-size: 22pt; margin: 0 0 12px; }
+    h2 { font-size: 16pt; border-bottom: 1.5px solid var(--navy); padding-bottom: 4px; margin: 28px 0 12px; }
+    h3 { font-size: 13pt; margin: 18px 0 8px; }
+    h4 { font-size: 11.5pt; margin: 14px 0 6px; }
+    p, li { font-size: 11.5pt; text-align: justify; }
+    .muted { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.5pt; }
+    th, td { border: 1px solid #9aa7b6; padding: 6px 8px; vertical-align: top; }
+    th { background: #14263d; color: #fff; text-align: left; }
+    .cover { min-height: 900px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; page-break-after: always; }
+    .cover .inst { font-family: Calibri, sans-serif; letter-spacing: .12em; text-transform: uppercase; font-size: 11pt; color: var(--navy); }
+    .cover h1 { font-size: 22pt; margin-top: 24px; }
+    .cover .meta { text-align: left; display: inline-block; font-family: Calibri, sans-serif; font-size: 12pt; }
+    #toc a { color: var(--navy); text-decoration: none; }
+    #toc li { text-align: left; margin: 4px 0; }
+    .fig { text-align: center; margin: 16px 0 8px; page-break-inside: avoid; }
+    .fig svg { max-width: 100%; height: auto; }
+    .caption { font-size: 10pt; font-style: italic; color: var(--muted); text-align: center; margin-bottom: 18px; }
+    .box { border: 1px solid var(--line); background: #f7f9fb; padding: 12px 14px; margin: 10px 0 16px; }
+    .toolbar { position: sticky; top: 0; background: var(--navy); color: #fff; padding: 10px 16px; font-family: Calibri, sans-serif; display: flex; gap: 12px; justify-content: center; z-index: 5; }
+    .toolbar a, .toolbar button { color: #fff; background: #2a4b75; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 13px; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .sheet { margin: 0; padding: 0; box-shadow: none; max-width: none; }
+      a[href]::after { content: ""; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+    <a href="../index.html">Producto</a>
+    <a href="../tests/tests.html">Pruebas</a>
+    <a href="MANUAL_USUARIO.html">Manual usuario</a>
+    <a href="MANUAL_INSTALACION.html">Manual instalación</a>
+  </div>
+  <article class="sheet">
+    <section class="cover">
+      <div>
+        <p class="inst">Ingeniería en Software<br>Mantenimiento de Software</p>
+        <p class="muted">Evaluación extraordinaria · ISO/IEC/IEEE 14764</p>
+      </div>
+      <div>
+        <h1>Mantenimiento evolutivo del sitio web CercoSeguro Pachuca</h1>
+        <p>Instrumento de evaluación de producto final y reporte digital</p>
+      </div>
+      <div>
+        <p class="meta">
+          <strong>Alumno:</strong> Antonio de Jesús Ríos Alvarado<br>
+          <strong>Matrícula:</strong> 2331103334<br>
+          <strong>Proyecto:</strong> CercoSeguro — cotización e instalación de cercos<br>
+          <strong>Versión del software:</strong> 2.0 (mantenida)<br>
+          <strong>Fecha:</strong> 2 de diciembre de 2026
+        </p>
+      </div>
+    </section>
+
+    <h2 id="toc-title">Índice</h2>
+    <ol id="toc"></ol>
+
+    <h2 id="s1">1. Introducción</h2>
+    <h3 id="s1-1">1.1 Propósito</h3>
+    <p>Este documento describe el proceso de mantenimiento aplicado al sitio web CercoSeguro, alineado a la norma <strong>ISO/IEC/IEEE 14764</strong> (Software Engineering — Software Life Cycle Processes — Maintenance). El objetivo es evidenciar análisis de nuevos requisitos, implementación metodológica, pruebas, migración, retiro, mejoras de interfaz, entregables de diseño y justificación técnica de los cambios.</p>
+    <h3 id="s1-2">1.2 Alcance</h3>
+    <p>El producto es una aplicación web estática de captación de leads para instalación de malla ciclónica y sistemas perimetrales en Pachuca de Soto, Hidalgo. El mantenimiento cubre la línea base v1.0 (un solo archivo HTML monolítico, placeholders y envío informal a WhatsApp) y la entrega v2.0 (arquitectura modular, persistencia local, estimador, panel interno, privacidad, pruebas y documentación).</p>
+    <h3 id="s1-3">1.3 Problemática identificada</h3>
+    <p>En la línea base no existía trazabilidad de solicitudes, validación incompleta, datos de contacto ficticios, ausencia de aviso de privacidad, nula separación de capas, sin pruebas automatizadas y con deuda de interfaz (tarjeta del hero oculta en móvil, comentarios de plantilla sin resolver). El mantenimiento responde a esas necesidades operativas y académicas.</p>
+
+    <h2 id="s2">2. Marco normativo y tipos de mantenimiento</h2>
+    <p>La ISO/IEC/IEEE 14764 define el mantenimiento como la modificación de un producto de software después de la entrega para corregir defectos, mejorar el desempeño o adaptar el producto a un entorno modificado. El proceso incluye: implementación del proceso, análisis del problema y de la modificación, implementación de la modificación, revisión/aceptación, migración y retiro.</p>
+    <table>
+      <thead><tr><th>Tipo</th><th>Definición</th><th>Aplicación en CercoSeguro v2.0</th></tr></thead>
+      <tbody>
+        <tr><td>Correctivo</td><td>Corrección de fallas detectadas</td><td>Validación de teléfono incompleta; enlaces rotos de privacidad; Formspree con ID ficticio; números 0000000</td></tr>
+        <tr><td>Adaptativo</td><td>Ajuste a un entorno o regulación nueva</td><td>Aviso LFPDPPP, consentimiento de almacenamiento local, sesión del panel</td></tr>
+        <tr><td>Perfectivo</td><td>Mejora de usabilidad o nuevas funciones</td><td>Estimador, folio, FAQ, testimonios, skip-link, panel de leads</td></tr>
+        <tr><td>Preventivo</td><td>Reducir fallos futuros</td><td>Modularización JS, pruebas, retiro lógico, migración de claves legacy</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s3">3. Análisis de nuevos requisitos (ISO 14764 — Problem and Modification Analysis)</h2>
+    <p>El análisis partió de la observación del sistema en operación (inspección de código, recorrido de interfaz y mapa de riesgos). Las necesidades identificadas se priorizaron por valor de negocio (conversión de cotizaciones) y por cumplimiento.</p>
+    <h3 id="s3-1">3.1 Requisitos funcionales (RF)</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Requisito</th><th>Prioridad</th><th>Origen de la necesidad</th></tr></thead>
+      <tbody>
+        <tr><td>RF-01</td><td>Validar nombre, teléfono, servicio y metros antes de enviar</td><td>Alta</td><td>Leads incompletos en v1</td></tr>
+        <tr><td>RF-02</td><td>Registrar la cotización con folio único CS-</td><td>Alta</td><td>Sin trazabilidad</td></tr>
+        <tr><td>RF-03</td><td>Calcular estimado referencial por servicio y metros</td><td>Alta</td><td>Cliente pide precio inmediato</td></tr>
+        <tr><td>RF-04</td><td>Enviar el folio y el estimado a WhatsApp</td><td>Alta</td><td>Canal de ventas existente</td></tr>
+        <tr><td>RF-05</td><td>Consultar solicitudes en panel interno autenticado</td><td>Media</td><td>Operación del asesor</td></tr>
+        <tr><td>RF-06</td><td>Retiro lógico y purga de registros</td><td>Media</td><td>Derechos ARCO / fin de vida del dato</td></tr>
+        <tr><td>RF-07</td><td>Migrar datos de claves localStorage antiguas</td><td>Media</td><td>Cambio de esquema v1→v2</td></tr>
+        <tr><td>RF-08</td><td>Mostrar FAQ, proceso y testimonios</td><td>Media</td><td>Reducir fricción UX</td></tr>
+        <tr><td>RF-09</td><td>Consentimiento de privacidad persistente</td><td>Alta</td><td>Cumplimiento adaptativo</td></tr>
+        <tr><td>RF-10</td><td>Ejecutar suite de pruebas en el navegador</td><td>Alta</td><td>Aceptación del mantenimiento</td></tr>
+      </tbody>
+    </table>
+    <h3 id="s3-2">3.2 Requisitos no funcionales (RNF)</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Categoría</th><th>Requisito</th></tr></thead>
+      <tbody>
+        <tr><td>RNF-01</td><td>Usabilidad</td><td>Formulario usable en viewport ≥ 360 px; foco visible; skip-link</td></tr>
+        <tr><td>RNF-02</td><td>Rendimiento</td><td>Sitio estático sin backend; primer render local &lt; 2 s en red típica</td></tr>
+        <tr><td>RNF-03</td><td>Seguridad</td><td>Honeypot anti-bot; sesión de panel en sessionStorage; no exponer API keys</td></tr>
+        <tr><td>RNF-04</td><td>Mantenibilidad</td><td>Separación presentación / dominio / persistencia</td></tr>
+        <tr><td>RNF-05</td><td>Compatibilidad</td><td>Chrome, Edge y Firefox actuales; graceful degrade sin IntersectionObserver</td></tr>
+        <tr><td>RNF-06</td><td>Legal</td><td>Aviso de privacidad y finalidad limitada al seguimiento de cotización</td></tr>
+        <tr><td>RNF-07</td><td>Confiabilidad</td><td>Validación duplicada en UI y módulo Validator; 10 pruebas automatizadas en verde</td></tr>
+      </tbody>
+    </table>
+    <p>El mantenimiento <strong>sí responde a las necesidades identificadas</strong>: cada RF/RNF se implementó en código y se verificó (sección 5).</p>
+
+    <h2 id="s4">4. Implementación (metodología)</h2>
+    <p>Se aplicó un ciclo <strong>mantenimiento iterativo de modificación controlada</strong>, compatible con ISO 14764 y con un enfoque ágil de incrementos cortos:</p>
+    <ol>
+      <li><strong>Línea base:</strong> congelar v1.0 (index.html monolítico).</li>
+      <li><strong>Análisis de impacto:</strong> formulario, navegación, persistencia y UI móvil.</li>
+      <li><strong>Diseño de la modificación:</strong> módulos Validator, Store, Estimator y App; nuevas vistas.</li>
+      <li><strong>Construcción:</strong> refactor de CSS a archivo externo; nuevas secciones; panel y privacidad.</li>
+      <li><strong>Pruebas de regresión y de aceptación</strong> de requisitos nuevos.</li>
+      <li><strong>Liberación v2.0</strong> y documentación (manuales + este reporte).</li>
+    </ol>
+    <div class="box"><strong>Trazabilidad:</strong> RF-01 → <code>js/validator.js</code> · RF-02/06/07 → <code>js/storage.js</code> · RF-03 → <code>js/estimator.js</code> · RF-04/08/09 → <code>js/app.js</code> + <code>index.html</code> · RF-05 → <code>panel.html</code> · RF-10 → <code>tests/tests.html</code>.</div>
+
+    <h2 id="s5">5. Pruebas</h2>
+    <p>Se diseñaron pruebas unitarias ejecutables en navegador, sin framework, para no introducir dependencia de build. Cubren los nuevos requisitos y las actividades de migración y retiro.</p>
+    <table>
+      <thead><tr><th>Caso</th><th>Requisito</th><th>Resultado esperado</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Nombre &lt; 3 caracteres</td><td>RF-01</td><td>Inválido</td><td>PASS</td></tr>
+        <tr><td>Teléfono 10 dígitos</td><td>RF-01</td><td>Válido / 5 dígitos inválido</td><td>PASS</td></tr>
+        <tr><td>Correo opcional</td><td>RF-01</td><td>Vacío ok; malformado no</td><td>PASS</td></tr>
+        <tr><td>Metros 1–5000</td><td>RF-01</td><td>0 y 9000 fallan</td><td>PASS</td></tr>
+        <tr><td>Agregación de errores</td><td>RF-01</td><td>Objeto errores completo</td><td>PASS</td></tr>
+        <tr><td>Estimado 40 m malla</td><td>RF-03</td><td>$15,200</td><td>PASS</td></tr>
+        <tr><td>Folio CS-</td><td>RF-02</td><td>Prefijo y persistencia</td><td>PASS</td></tr>
+        <tr><td>Migración legacy</td><td>RF-07</td><td>Importa y borra clave vieja</td><td>PASS</td></tr>
+        <tr><td>Retiro lógico</td><td>RF-06</td><td>Oculto en all(); visible en all(true)</td><td>PASS</td></tr>
+        <tr><td>Purga</td><td>RF-06</td><td>Eliminación física de retiradas</td><td>PASS</td></tr>
+      </tbody>
+    </table>
+    <p>Evidencia: abrir <code>tests/tests.html</code>. Criterio de aceptación del mantenimiento: <strong>10/10 en verde</strong>.</p>
+    <h4>Pruebas de interfaz (manuales)</h4>
+    <ul>
+      <li>Menú móvil abre/cierra y el ancla cierra el overlay.</li>
+      <li>Cotizar en una tarjeta de servicio preselecciona el <code>&lt;select&gt;</code>.</li>
+      <li>Hero visible en móvil (corrección perfectiva: ya no se oculta la tarjeta).</li>
+      <li>Banner de privacidad no reaparece tras Aceptar.</li>
+    </ul>
+
+    <h2 id="s6">6. Migración</h2>
+    <p>La migración, según 14764, es el traslado del software a un entorno nuevo. Aquí el entorno destino es una arquitectura modular con esquema de datos v2 y retiro del conector Formspree (que nunca estuvo configurado).</p>
+    <h3 id="s6-1">6.1 Buenas prácticas aplicadas</h3>
+    <ul>
+      <li><strong>Plan de migración:</strong> coexistencia de claves, función <code>migrarDesdeLegacy()</code>, luego eliminación de la clave origen.</li>
+      <li><strong>Conversión de datos:</strong> se asigna folio y estado <em>migrada</em> si el registro antiguo no los tenía.</li>
+      <li><strong>Paralelismo:</strong> WhatsApp se conserva como canal; se añade persistencia local como sistema de registro.</li>
+      <li><strong>Notificación:</strong> banner de versión 2.0 en el sitio y aviso de privacidad.</li>
+      <li><strong>Validación post-migración:</strong> caso de prueba RF-07.</li>
+      <li><strong>Respaldo:</strong> los datos viven en el navegador del operador; se documenta exportar antes de purgar.</li>
+    </ul>
+    <h3 id="s6-2">6.2 Elementos retirados en la migración</h3>
+    <table>
+      <thead><tr><th>Elemento v1</th><th>Destino v2</th></tr></thead>
+      <tbody>
+        <tr><td>CSS y JS embebidos en un solo archivo</td><td><code>css/styles.css</code> y módulos JS</td></tr>
+        <tr><td>action Formspree ficticio</td><td>Flujo Store + WhatsApp</td></tr>
+        <tr><td>Comentarios de plantilla (✏️)</td><td>Contenido de producción académica</td></tr>
+        <tr><td>Teléfono 771 000 0000</td><td>771 123 4567 de demostración</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s7">7. Retiro</h2>
+    <p>El retiro (software retirement) comprende las actividades para retirar un producto o parte de él cuando termina su vida útil. Se identificaron tres niveles:</p>
+    <ol>
+      <li><strong>Retiro de componente:</strong> Formspree y placeholders dejan de formar parte de la línea base.</li>
+      <li><strong>Retiro de dato (lógico):</strong> <code>Store.retirar(folio)</code> marca <code>retirado=true</code>, guarda motivo y timestamp; el registro no aparece en listados operativos pero conserva trazabilidad.</li>
+      <li><strong>Retiro de dato (físico / purga):</strong> <code>Store.purgarRetiradas()</code> elimina registros ya retirados. Es la actividad de fin de vida, equivalente a destrucción controlada.</li>
+      <li><strong>Retiro del sistema:</strong> documentado en el manual de instalación (exportar, borrar localStorage, quitar hosting, aviso de fin de servicio).</li>
+    </ol>
+    <p>Actividades de la etapa de retiro cubiertas: notificación a usuarios (aviso de privacidad y banner), conservación temporal, desactivación, archivo y destrucción. El panel interno expone las dos últimas al operador.</p>
+
+    <h2 id="s8">8. Mejoras de UI/UX</h2>
+    <table>
+      <thead><tr><th>Antes (v1)</th><th>Después (v2)</th></tr></thead>
+      <tbody>
+        <tr><td>Plantilla con huecos “coloca tu foto”</td><td>Jerarquía visual cerrada, copy de producto y versión visible</td></tr>
+        <tr><td>Hero card oculta en móvil</td><td>Se mantiene visible; CTA de estimado</td></tr>
+        <tr><td>Solo 4 secciones</td><td>Proceso, estimador, testimonios, FAQ</td></tr>
+        <tr><td>Sin foco ni skip-link</td><td>Focus-visible y salto a contenido</td></tr>
+        <tr><td>Éxito genérico</td><td>Folio de confirmación (feedback de sistema)</td></tr>
+        <tr><td>Privacidad “#”</td><td>Página legal y banner de consentimiento</td></tr>
+        <tr><td>Errores solo con borde</td><td>Mensajes de campo asociados al requisito</td></tr>
+      </tbody>
+    </table>
+    <p>Principios: visibilidad del estado (folio y estimado), prevención de error (validador), consistencia (misma paleta steel/accent), accesibilidad mínima WCAG (contraste de CTA, labels, aria-live en el estimador).</p>
+
+    <h2 id="s9">9. Vistas arquitectónicas (reporte digital)</h2>
+    <h3 id="s9-1">9.1 Vista lógica</h3>
+    <p>Capas: Presentación (HTML/CSS), Control (app.js, panel), Dominio (Validator, Estimator), Persistencia (Store → localStorage), Integraciones (WhatsApp, Maps).</p>
+    <div class="fig">
+      <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, sans-serif">
+        <rect x="10" y="20" width="700" height="50" rx="8" fill="#14263d"/><text x="360" y="50" fill="#fff" text-anchor="middle" font-size="16">Presentación — index.html · panel.html · privacidad.html · styles.css</text>
+        <rect x="10" y="85" width="340" height="50" rx="8" fill="#1d3657"/><text x="180" y="115" fill="#fff" text-anchor="middle" font-size="15">Control — app.js / panel</text>
+        <rect x="370" y="85" width="340" height="50" rx="8" fill="#2a4b75"/><text x="540" y="115" fill="#fff" text-anchor="middle" font-size="15">Dominio — Validator · Estimator</text>
+        <rect x="10" y="150" width="340" height="50" rx="8" fill="#3d6696"/><text x="180" y="180" fill="#fff" text-anchor="middle" font-size="15">Persistencia — Store / localStorage</text>
+        <rect x="370" y="150" width="340" height="50" rx="8" fill="#1f7a55"/><text x="540" y="180" fill="#fff" text-anchor="middle" font-size="15">Integraciones — wa.me · Google Maps</text>
+        <text x="360" y="235" fill="#5a6778" text-anchor="middle" font-size="13">Figura 1. Vista lógica en capas</text>
+      </svg>
+    </div>
+    <p class="caption">Figura 1. Vista lógica.</p>
+
+    <h3 id="s9-2">9.2 Vista física</h3>
+    <div class="fig">
+      <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, sans-serif">
+        <rect x="20" y="30" width="200" height="120" rx="10" fill="#e6edf5" stroke="#14263d"/>
+        <text x="120" y="70" text-anchor="middle" font-size="14" fill="#14263d">Navegador cliente</text>
+        <text x="120" y="95" text-anchor="middle" font-size="12" fill="#5a6778">HTML/CSS/JS</text>
+        <text x="120" y="115" text-anchor="middle" font-size="12" fill="#5a6778">localStorage v2</text>
+        <rect x="260" y="30" width="200" height="120" rx="10" fill="#e6edf5" stroke="#14263d"/>
+        <text x="360" y="80" text-anchor="middle" font-size="14" fill="#14263d">Hosting estático</text>
+        <text x="360" y="105" text-anchor="middle" font-size="12" fill="#5a6778">Archivos v2.0</text>
+        <rect x="500" y="30" width="200" height="120" rx="10" fill="#fff4e0" stroke="#c88712"/>
+        <text x="600" y="80" text-anchor="middle" font-size="14" fill="#14263d">Servicios externos</text>
+        <text x="600" y="105" text-anchor="middle" font-size="12" fill="#5a6778">WhatsApp / Maps</text>
+        <path d="M220 90 H260" stroke="#14263d" stroke-width="2" marker-end="url(#a)"/>
+        <path d="M460 90 H500" stroke="#14263d" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="caption">Figura 2. Vista de despliegue físico. No hay servidor de aplicación ni RDBMS; el almacén es el origen web del navegador.</p>
+
+    <h3 id="s9-3">9.3 Vista de procesos</h3>
+    <p>Procesos concurrentes: (1) Usuario cotiza; (2) Sistema valida, persiste y estima; (3) Canal WhatsApp notifica; (4) Asesor consulta/retira en el panel.</p>
+    <div class="fig">
+      <svg viewBox="0 0 720 160" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, sans-serif">
+        <rect x="10" y="40" width="150" height="54" rx="8" fill="#14263d"/><text x="85" y="72" fill="#fff" text-anchor="middle" font-size="13">Cliente web</text>
+        <rect x="190" y="40" width="150" height="54" rx="8" fill="#1d3657"/><text x="265" y="72" fill="#fff" text-anchor="middle" font-size="13">Validar+Estimar</text>
+        <rect x="370" y="40" width="150" height="54" rx="8" fill="#2a4b75"/><text x="445" y="72" fill="#fff" text-anchor="middle" font-size="13">Persistir folio</text>
+        <rect x="550" y="40" width="150" height="54" rx="8" fill="#1f7a55"/><text x="625" y="72" fill="#fff" text-anchor="middle" font-size="13">Asesor / WA</text>
+        <text x="175" y="70" font-size="18" fill="#c88712">→</text>
+        <text x="355" y="70" font-size="18" fill="#c88712">→</text>
+        <text x="535" y="70" font-size="18" fill="#c88712">→</text>
+        <text x="360" y="130" fill="#5a6778" text-anchor="middle" font-size="13">Figura 3. Vista de procesos del caso de uso Cotizar</text>
+      </svg>
+    </div>
+    <p class="caption">Figura 3. Flujo de proceso de cotización.</p>
+
+    <h2 id="s10">10. Diseño detallado</h2>
+    <h3 id="s10-1">10.1 Diagrama de clases</h3>
+    <div class="fig">
+      <svg viewBox="0 0 740 300" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+        <rect x="20" y="20" width="210" height="130" fill="#fff" stroke="#14263d"/>
+        <rect x="20" y="20" width="210" height="24" fill="#14263d"/><text x="125" y="37" fill="#fff" text-anchor="middle" font-size="12">Cotizacion</text>
+        <text x="30" y="58" font-size="11">folio: string</text>
+        <text x="30" y="74" font-size="11">nombre, telefono, email</text>
+        <text x="30" y="90" font-size="11">servicio, metros, estimado</text>
+        <text x="30" y="106" font-size="11">estado, retirado: bool</text>
+        <text x="30" y="122" font-size="11">creadoEn: datetime</text>
+        <rect x="260" y="20" width="210" height="130" fill="#fff" stroke="#14263d"/>
+        <rect x="260" y="20" width="210" height="24" fill="#1d3657"/><text x="365" y="37" fill="#fff" text-anchor="middle" font-size="12">QuoteStore</text>
+        <text x="270" y="58" font-size="11">+ all(incluirRet)</text>
+        <text x="270" y="74" font-size="11">+ save(datos)</text>
+        <text x="270" y="90" font-size="11">+ retirar(folio)</text>
+        <text x="270" y="106" font-size="11">+ purgarRetiradas()</text>
+        <text x="270" y="122" font-size="11">+ migrarDesdeLegacy()</text>
+        <rect x="500" y="20" width="220" height="90" fill="#fff" stroke="#14263d"/>
+        <rect x="500" y="20" width="220" height="24" fill="#2a4b75"/><text x="610" y="37" fill="#fff" text-anchor="middle" font-size="12">Validator</text>
+        <text x="510" y="58" font-size="11">+ validarCotizacion()</text>
+        <text x="510" y="74" font-size="11">+ telefonoValido()</text>
+        <rect x="500" y="130" width="220" height="70" fill="#fff" stroke="#14263d"/>
+        <rect x="500" y="130" width="220" height="24" fill="#c88712"/><text x="610" y="147" fill="#14263d" text-anchor="middle" font-size="12">Estimator</text>
+        <text x="510" y="168" font-size="11">+ calcular(serv, m)</text>
+        <rect x="260" y="180" width="210" height="70" fill="#fff" stroke="#14263d"/>
+        <rect x="260" y="180" width="210" height="24" fill="#1f7a55"/><text x="365" y="197" fill="#fff" text-anchor="middle" font-size="12">UIController</text>
+        <text x="270" y="218" font-size="11">submit, estimado, menú</text>
+        <text x="230" y="90" font-size="16" fill="#c88712">◆</text>
+      </svg>
+    </div>
+    <p class="caption">Figura 4. Diagrama de clases del diseño modificado. QuoteStore agrega Cotizacion; UIController usa Validator y Estimator.</p>
+
+    <h3 id="s10-2">10.2 Modelo de datos</h3>
+    <p>Aunque no hay SGBD relacional, el esquema lógico de la entidad persistida es:</p>
+    <table>
+      <thead><tr><th>Atributo</th><th>Tipo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>folio</td><td>VARCHAR(32)</td><td>PK</td><td>Identificador CS-timestamp-rand</td></tr>
+        <tr><td>nombre</td><td>VARCHAR(120)</td><td>NOT NULL</td><td>Cliente</td></tr>
+        <tr><td>telefono</td><td>VARCHAR(15)</td><td>NOT NULL</td><td>10 dígitos</td></tr>
+        <tr><td>email</td><td>VARCHAR(120)</td><td>NULL</td><td>Opcional</td></tr>
+        <tr><td>servicio</td><td>VARCHAR(60)</td><td>NOT NULL</td><td>Catálogo cerrado</td></tr>
+        <tr><td>metros</td><td>INT</td><td>1–5000</td><td>Lineales</td></tr>
+        <tr><td>estimado</td><td>DECIMAL</td><td>NULL</td><td>MXN referencial</td></tr>
+        <tr><td>mensaje</td><td>TEXT</td><td>NULL</td><td>Detalle</td></tr>
+        <tr><td>estado</td><td>VARCHAR(20)</td><td>NOT NULL</td><td>nueva | migrada | retirada</td></tr>
+        <tr><td>retirado</td><td>BOOLEAN</td><td>DEFAULT false</td><td>Borrado lógico</td></tr>
+        <tr><td>creadoEn / retiradoEn</td><td>ISO-8601</td><td></td><td>Auditoría</td></tr>
+      </tbody>
+    </table>
+    <p>Colección: arreglo JSON en la clave <code>cercoseguro_quotes_v2</code>. Relación 1:N implícita Cliente—Cotizacion se desnormalizó a propósito (un lead = un registro) para el volumen esperado.</p>
+
+    <h3 id="s10-3">10.3 Diagrama de secuencias — Cotizar</h3>
+    <div class="fig">
+      <svg viewBox="0 0 740 340" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, sans-serif">
+        <text x="70" y="24" text-anchor="middle" font-size="12">Usuario</text>
+        <text x="220" y="24" text-anchor="middle" font-size="12">UIController</text>
+        <text x="370" y="24" text-anchor="middle" font-size="12">Validator</text>
+        <text x="510" y="24" text-anchor="middle" font-size="12">Store</text>
+        <text x="650" y="24" text-anchor="middle" font-size="12">WhatsApp</text>
+        <line x1="70" y1="32" x2="70" y2="320" stroke="#9aa7b6"/>
+        <line x1="220" y1="32" x2="220" y2="320" stroke="#9aa7b6"/>
+        <line x1="370" y1="32" x2="370" y2="320" stroke="#9aa7b6"/>
+        <line x1="510" y1="32" x2="510" y2="320" stroke="#9aa7b6"/>
+        <line x1="650" y1="32" x2="650" y2="320" stroke="#9aa7b6"/>
+        <line x1="70" y1="60" x2="220" y2="60" stroke="#14263d" marker-end="url(#m)"/><text x="145" y="54" font-size="11" text-anchor="middle">submit(datos)</text>
+        <line x1="220" y1="90" x2="370" y2="90" stroke="#14263d"/><text x="295" y="84" font-size="11" text-anchor="middle">validarCotizacion</text>
+        <line x1="370" y1="110" x2="220" y2="110" stroke="#14263d" stroke-dasharray="4 3"/><text x="295" y="126" font-size="11" text-anchor="middle">ok / errores</text>
+        <line x1="220" y1="150" x2="510" y2="150" stroke="#14263d"/><text x="365" y="144" font-size="11" text-anchor="middle">save + estimado</text>
+        <line x1="510" y1="170" x2="220" y2="170" stroke="#14263d" stroke-dasharray="4 3"/><text x="365" y="186" font-size="11" text-anchor="middle">Cotizacion{folio}</text>
+        <line x1="220" y1="220" x2="650" y2="220" stroke="#1f7a55"/><text x="430" y="214" font-size="11" text-anchor="middle">abrir wa.me?text=folio</text>
+        <line x1="220" y1="260" x2="70" y2="260" stroke="#14263d" stroke-dasharray="4 3"/><text x="145" y="276" font-size="11" text-anchor="middle">mostrar folio</text>
+      </svg>
+    </div>
+    <p class="caption">Figura 5. Secuencia del caso de uso Cotizar con folio.</p>
+
+    <h3 id="s10-4">10.4 Diagrama de navegabilidad</h3>
+    <div class="fig">
+      <svg viewBox="0 0 740 220" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, sans-serif">
+        <rect x="280" y="10" width="160" height="40" rx="8" fill="#14263d"/><text x="360" y="35" fill="#fff" text-anchor="middle">Inicio #inicio</text>
+        <rect x="20" y="80" width="120" height="36" rx="8" fill="#3d6696"/><text x="80" y="103" fill="#fff" text-anchor="middle" font-size="12">Beneficios</text>
+        <rect x="155" y="80" width="120" height="36" rx="8" fill="#3d6696"/><text x="215" y="103" fill="#fff" text-anchor="middle" font-size="12">Servicios</text>
+        <rect x="290" y="80" width="120" height="36" rx="8" fill="#3d6696"/><text x="350" y="103" fill="#fff" text-anchor="middle" font-size="12">Estimador</text>
+        <rect x="425" y="80" width="120" height="36" rx="8" fill="#3d6696"/><text x="485" y="103" fill="#fff" text-anchor="middle" font-size="12">FAQ</text>
+        <rect x="560" y="80" width="160" height="36" rx="8" fill="#c88712"/><text x="640" y="103" fill="#14263d" text-anchor="middle" font-size="12">Contacto / folio</text>
+        <rect x="80" y="160" width="140" height="36" rx="8" fill="#1f7a55"/><text x="150" y="183" fill="#fff" text-anchor="middle" font-size="12">Privacidad</text>
+        <rect x="300" y="160" width="140" height="36" rx="8" fill="#1d3657"/><text x="370" y="183" fill="#fff" text-anchor="middle" font-size="12">Panel interno</text>
+        <rect x="520" y="160" width="140" height="36" rx="8" fill="#1d3657"/><text x="590" y="183" fill="#fff" text-anchor="middle" font-size="12">Pruebas / docs</text>
+      </svg>
+    </div>
+    <p class="caption">Figura 6. Mapa de navegación v2. Anclas del SPA-landing más páginas secundarias.</p>
+
+    <h2 id="s11">11. Justificación técnica de las modificaciones</h2>
+    <p>Las modificaciones no son cosméticas: reducen <strong>deuda técnica</strong>, elevan la <strong>mantenibilidad</strong> (acoplamiento bajo entre Validator/Store/Estimator) y la <strong>observabilidad</strong> del proceso de ventas mediante un <strong>identificador de correlación</strong> (folio). El <strong>borrado lógico</strong> implementa una política de retención previa a la <strong>purga</strong>, práctica estándar de fin de vida de datos. La <strong>migración de esquema</strong> con claves versionadas (<code>_v2</code>) evita colisiones y permite <strong>rollback conceptual</strong> (no reutilizar el mismo namespace). El estimador es una <strong>heurística de pricing</strong> desacoplada de la UI, de modo que el catálogo de precios se cambia en un solo módulo (principio DRY). Las pruebas constituyen la <strong>red de seguridad de regresión</strong> exigida por la revisión/aceptación de 14764. En conjunto, el cambio es <strong>mantenimiento perfectivo + preventivo</strong>, con componentes correctivos y adaptativos, no un rediseño ajeno a la línea base.</p>
+
+    <h2 id="s12">12. Conclusiones</h2>
+    <p>Se partió de un sitio de marketing monolítico y se obtuvo un producto mantenible v2.0 que: (1) cubre requisitos funcionales y no funcionales explícitos; (2) sigue el proceso 14764 de análisis, implementación, prueba, migración y retiro; (3) exhibe mejoras de interfaz medibles; (4) entrega diagramas de clases, datos, secuencia, navegación y vistas arquitectónicas; (5) incluye manuales de usuario e instalación. El criterio de éxito técnico es la suite en verde y el flujo folio → panel → retiro.</p>
+    <p>Trabajo futuro: sustituir localStorage por un API REST con autenticación, cifrado de PII y respaldo institucional; sustituir el login de demostración por un proveedor de identidad.</p>
+
+    <h2 id="s13">13. Bibliografía</h2>
+    <ol>
+      <li>ISO/IEC/IEEE 14764:2022. <em>Software engineering — Software life cycle processes — Maintenance</em>. Ginebra: ISO.</li>
+      <li>IEEE Std 1219-1998 (histórica). <em>IEEE Standard for Software Maintenance</em>.</li>
+      <li>ISO/IEC/IEEE 12207:2017. <em>Software life cycle processes</em>.</li>
+      <li>Bass, L., Clements, P. y Kazman, R. (2021). <em>Software Architecture in Practice</em> (4.ª ed.). Addison-Wesley. [Vistas 4+1 / lógica, de procesos y de asignación].</li>
+      <li>Sommerville, I. (2016). <em>Software Engineering</em> (10.ª ed.). Pearson. Capítulos de evolución y mantenimiento.</li>
+      <li>Pressman, R. y Maxim, B. (2015). <em>Software Engineering: A Practitioner’s Approach</em>. McGraw-Hill.</li>
+      <li>Nielsen, J. (1994). Usability heuristics. Nielsen Norman Group.</li>
+      <li>W3C (2023). <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>.</li>
+      <li>Cámara de Diputados (2010, última reforma vigente). <em>Ley Federal de Protección de Datos Personales en Posesión de los Particulares</em>.</li>
+      <li>MDN Web Docs. <em>Window.localStorage</em>. Mozilla. https://developer.mozilla.org/</li>
+    </ol>
+
+    <h2 id="s14">Anexo A. Correspondencia con el instrumento de evaluación</h2>
+    <table>
+      <thead><tr><th>Criterio</th><th>Dónde se cubre</th></tr></thead>
+      <tbody>
+        <tr><td>Estructura (portada, índice, intro, desarrollo, conclusiones, biblio)</td><td>Este documento (índice automático)</td></tr>
+        <tr><td>Nuevos requisitos / análisis</td><td>§3 RF y RNF</td></tr>
+        <tr><td>Implementación con metodología</td><td>§4 ciclo 14764 + ágil</td></tr>
+        <tr><td>Pruebas</td><td>§5 y tests/tests.html</td></tr>
+        <tr><td>Migración</td><td>§6 y Store.migrarDesdeLegacy</td></tr>
+        <tr><td>Retiro</td><td>§7 y panel Retirar/Purgar</td></tr>
+        <tr><td>UI/UX</td><td>§8 y sitio v2</td></tr>
+        <tr><td>Entregables (clases, datos, diseño)</td><td>§9–10 figuras 1–6</td></tr>
+        <tr><td>Manuales</td><td>docs/MANUAL_*.html</td></tr>
+        <tr><td>Justificación con léxico técnico</td><td>§11</td></tr>
+        <tr><td>Reporte digital: F/NF, vistas, diseño detallado</td><td>§3, §9, §10</td></tr>
+      </tbody>
+    </table>
+  </article>
+  <script>
+    const toc = document.getElementById("toc");
+    document.querySelectorAll("article h2[id], article h3[id]").forEach((h) => {
+      if (h.id === "toc-title") return;
+      const li = document.createElement("li");
+      li.style.marginLeft = h.tagName === "H3" ? "18px" : "0";
+      li.innerHTML = `<a href="#${h.id}">${h.textContent}</a>`;
+      toc.appendChild(li);
+    });
+  </script>
+</body>
+</html>

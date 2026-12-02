@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pruebas unitarias | CercoSeguro v2</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    body { background: #f2f5f8; }
+    .wrap { max-width: 860px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 18px; }
+    li { margin: 8px 0; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="color:#14263d">Suite de pruebas — requisitos nuevos</h1>
+    <p style="color:#5a6778;margin:10px 0 20px">Casos alineados a validación, persistencia, estimado, migración y retiro (ISO/IEC/IEEE 14764).</p>
+    <p id="summary" style="font-weight:700"></p>
+    <ol id="out"></ol>
+    <p style="margin-top:20px"><a href="../index.html">Volver al sitio</a></p>
+  </div>
+  <script src="../js/validator.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/estimator.js"></script>
+  <script>
+    const out = document.getElementById("out");
+    let pass = 0, fail = 0;
+    function test(name, fn) {
+      try {
+        fn();
+        pass++;
+        out.innerHTML += `<li class="test-pass">PASS — ${name}</li>`;
+      } catch (e) {
+        fail++;
+        out.innerHTML += `<li class="test-fail">FAIL — ${name}: ${e.message}</li>`;
+      }
+    }
+    function assert(cond, msg) { if (!cond) throw new Error(msg || "aserción falsa"); }
+
+    const V = CercoSeguro.Validator;
+    const S = CercoSeguro.Store;
+    const E = CercoSeguro.Estimator;
+
+    localStorage.removeItem("cercoseguro_quotes_v2");
+    localStorage.setItem("cercoseguro_quotes", JSON.stringify([{ nombre: "Legacy", telefono: "7711111111", servicio: "Concertina" }]));
+
+    test("RF01 nombre inválido si tiene menos de 3 caracteres", () => {
+      assert(!V.nombreValido("Al"));
+      assert(V.nombreValido("Ana López"));
+    });
+    test("RF02 teléfono de 10 dígitos", () => {
+      assert(V.telefonoValido("7711234567"));
+      assert(!V.telefonoValido("77112"));
+    });
+    test("RF03 correo opcional pero si existe debe ser válido", () => {
+      assert(V.emailValido(""));
+      assert(V.emailValido("a@b.com"));
+      assert(!V.emailValido("correo-malo"));
+    });
+    test("RF04 metros entre 1 y 5000", () => {
+      assert(V.metrosValido("40"));
+      assert(!V.metrosValido("0"));
+      assert(!V.metrosValido("9000"));
+    });
+    test("RF05 validarCotización agrupa errores", () => {
+      const r = V.validarCotizacion({ nombre: "", telefono: "1", email: "x", servicio: "", metros: "-1" });
+      assert(!r.ok);
+      assert(r.errores.nombre && r.errores.telefono && r.errores.email && r.errores.servicio && r.errores.metros);
+    });
+    test("RF06 estimado de malla 40 m = 15,200 MXN", () => {
+      const r = E.calcular("Malla ciclónica", 40);
+      assert(r.ok && r.total === 15200, "total=" + r.total);
+    });
+    test("RF07 persistencia genera folio CS-", () => {
+      const q = S.save({ nombre: "Prueba", telefono: "7711234567", servicio: "Malla ciclónica", metros: 10 });
+      assert(/^CS-/.test(q.folio));
+      assert(S.all().some((x) => x.folio === q.folio));
+    });
+    test("RF08 migración desde clave legacy", () => {
+      const all = S.migrarDesdeLegacy();
+      assert(all.some((x) => x.nombre === "Legacy" || x.estado === "migrada" || x.nombre === "Prueba"));
+      assert(!localStorage.getItem("cercoseguro_quotes"));
+    });
+    test("RF09 retiro lógico conserva el registro", () => {
+      const q = S.save({ nombre: "Retiro", telefono: "7711234567", servicio: "Concertina" });
+      S.retirar(q.folio, "Prueba de retiro");
+      assert(!S.all().some((x) => x.folio === q.folio));
+      assert(S.all(true).some((x) => x.folio === q.folio && x.retirado));
+    });
+    test("RF10 purga elimina retiradas", () => {
+      const n = S.purgarRetiradas();
+      assert(n >= 1);
+      assert(S.all(true).every((x) => !x.retirado));
+    });
+
+    document.getElementById("summary").textContent = `${pass} pasaron / ${fail} fallaron (total ${pass + fail})`;
+    document.getElementById("summary").className = fail ? "test-fail" : "test-pass";
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel interno | CercoSeguro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="header scrolled" id="header" style="top:0">
+    <div class="container nav">
+      <a href="index.html" class="logo">
+        <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></svg></span>
+        <span class="logo-text">CERCOSEGURO<small>Panel interno</small></span>
+      </a>
+      <a href="index.html" class="btn btn-primary">Sitio público</a>
+    </div>
+  </header>
+
+  <main id="contenido" class="panel-wrap" style="padding-top:110px">
+    <div id="loginBox" class="login-card">
+      <h1 style="font-size:2rem;color:var(--steel-800);margin-bottom:8px">Acceso interno</h1>
+      <p style="color:var(--text-soft);margin-bottom:18px">Usuario de demostración: <strong>admin</strong> / contraseña: <strong>Protec2026</strong></p>
+      <div class="field"><label for="user">Usuario</label><input id="user" autocomplete="username" /></div>
+      <div class="field"><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" /></div>
+      <p id="loginErr" class="field-error" style="display:none;margin-bottom:10px">Credenciales incorrectas.</p>
+      <button class="btn btn-primary" id="loginBtn" type="button" style="width:100%">Entrar</button>
+    </div>
+
+    <div id="dash" hidden>
+      <h1 style="font-size:2.4rem;color:var(--steel-800);margin-bottom:8px">Solicitudes de cotización</h1>
+      <p style="color:var(--text-soft);margin-bottom:18px">Repositorio local (localStorage). El retiro es lógico; la purga elimina registros retirados de forma definitiva.</p>
+      <div class="panel-toolbar">
+        <button class="btn btn-primary" id="btnRefresh" type="button">Actualizar</button>
+        <button class="btn" id="btnPurga" type="button" style="background:#fdecec;color:#b42318">Purgar retiradas</button>
+        <button class="btn" id="btnSalir" type="button" style="background:var(--steel-100)">Cerrar sesión</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Folio</th><th>Cliente</th><th>Servicio</th><th>Metros</th><th>Estimado</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script>
+    const AUTH = "cercoseguro_session";
+    const loginBox = document.getElementById("loginBox");
+    const dash = document.getElementById("dash");
+    const tbody = document.getElementById("tbody");
+    const Store = CercoSeguro.Store;
+
+    function logged() { return sessionStorage.getItem(AUTH) === "1"; }
+
+    function render() {
+      const rows = Store.all(true);
+      tbody.innerHTML = rows.length ? rows.map((q) => `
+        <tr>
+          <td><strong>${q.folio}</strong><br><small>${new Date(q.creadoEn).toLocaleString("es-MX")}</small></td>
+          <td>${q.nombre}<br><small>${q.telefono}${q.email ? " · " + q.email : ""}</small></td>
+          <td>${q.servicio}</td>
+          <td>${q.metros ?? "—"}</td>
+          <td>${q.estimado != null ? "$" + Number(q.estimado).toLocaleString("es-MX") : "—"}</td>
+          <td><span class="badge ${q.retirado ? "badge-retirada" : "badge-nueva"}">${q.estado}</span></td>
+          <td>
+            ${q.retirado ? "—" : `<button class="btn" data-ret="${q.folio}" type="button" style="padding:8px 12px;background:#fdecec;color:#b42318;font-size:.8rem">Retirar</button>`}
+          </td>
+        </tr>`).join("") : `<tr><td colspan="7">No hay solicitudes. Envía una desde el sitio público.</td></tr>`;
+      tbody.querySelectorAll("[data-ret]").forEach((b) => {
+        b.addEventListener("click", () => {
+          Store.retirar(b.dataset.ret, "Retiro desde panel interno");
+          render();
+        });
+      });
+    }
+
+    function show() {
+      if (logged()) {
+        loginBox.hidden = true;
+        dash.hidden = false;
+        render();
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const ok = document.getElementById("user").value === "admin" && document.getElementById("pass").value === "Protec2026";
+      const err = document.getElementById("loginErr");
+      if (!ok) { err.style.display = "block"; return; }
+      sessionStorage.setItem(AUTH, "1");
+      err.style.display = "none";
+      show();
+    });
+    document.getElementById("btnRefresh").addEventListener("click", render);
+    document.getElementById("btnPurga").addEventListener("click", () => {
+      const n = Store.purgarRetiradas();
+      alert("Registros purgados: " + n);
+      render();
+    });
+    document.getElementById("btnSalir").addEventListener("click", () => {
+      sessionStorage.removeItem(AUTH);
+      location.reload();
+    });
+    show();
+  </script>
+</body>
+</html>

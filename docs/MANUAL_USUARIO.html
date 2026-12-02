@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de usuario | CercoSeguro v2.0</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    body { background:#fff; color:#1b2533; }
+    .doc { max-width: 820px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { font-size: 2.4rem; color:#14263d; }
+    h2 { font-size: 1.5rem; color:#1d3657; margin: 28px 0 10px; }
+    ol, ul { padding-left: 22px; color:#5a6778; }
+    li { margin: 6px 0; }
+    p { color:#5a6778; margin-bottom: 10px; }
+    @media print { a.btn { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <p><a class="btn btn-primary" href="../index.html">Volver al sitio</a></p>
+    <p class="eyebrow">CercoSeguro · v2.0</p>
+    <h1>Manual de usuario</h1>
+    <p>Guía para clientes y para el operador interno del panel de cotizaciones.</p>
+
+    <h2>1. Sitio público</h2>
+    <ol>
+      <li>Abre <strong>index.html</strong> en el navegador (Chrome, Edge o Firefox).</li>
+      <li>Revisa servicios en la sección correspondiente.</li>
+      <li>En <strong>Estimador</strong> elige servicio y metros para ver un monto referencial.</li>
+      <li>En <strong>Contacto</strong> captura nombre, teléfono de 10 dígitos y servicio.</li>
+      <li>Al enviar, el sistema valida, guarda la solicitud, muestra un <strong>folio CS-…</strong> y abre WhatsApp con el mensaje prellenado.</li>
+      <li>Acepta el aviso de privacidad la primera vez (banner inferior).</li>
+    </ol>
+
+    <h2>2. Mensajes de error frecuentes</h2>
+    <ul>
+      <li>Teléfono incompleto: deben ser 10 dígitos.</li>
+      <li>Correo mal escrito: solo se valida si lo capturas.</li>
+      <li>Metros fuera de rango: entre 1 y 5 000.</li>
+    </ul>
+
+    <h2>3. Panel interno (asesor)</h2>
+    <ol>
+      <li>Entra a <strong>panel.html</strong>.</li>
+      <li>Usuario: <code>admin</code> · Contraseña: <code>Protec2026</code> (ambiente de demostración académica).</li>
+      <li>Consulta folios, cliente, servicio, metros y estimado.</li>
+      <li><strong>Retirar</strong> marca el registro como retirado (no lo borra).</li>
+      <li><strong>Purgar retiradas</strong> elimina de forma definitiva los registros ya retirados.</li>
+    </ol>
+
+    <h2>4. Accesibilidad</h2>
+    <p>Usa “Saltar al contenido” con Tab. El menú móvil se abre con el botón de tres líneas. Respeta la preferencia de reducir movimiento del sistema operativo.</p>
+  </div>
+</body>
+</html>
